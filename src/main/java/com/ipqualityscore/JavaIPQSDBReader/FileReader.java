@@ -115,30 +115,28 @@ public class FileReader {
 	private static final Pattern ValidIPv6Shortened = Pattern.compile(IPV6_PATTERN_SHORTENED);
 
 	private boolean isValidIP(String ip) throws IOException {
-		if(isIPv6() == true) {
+		if (isIPv6()) {
 			if (ip.contains(".")) {
 				throw new IOException("Attempted to look up IPv4 using IPv6 database file. Aborting.");
 			}
 
-			if(ValidIPv6Generic.matcher(ip).matches() || ValidIPv6Shortened.matcher(ip).matches()){
-				return true;
-			}
-		} else {
-			if(ip.contains(":")){
-				throw new IOException("Attempted to look up IPv6 using IPv4 database file. Aborting.");
-			}
-
-			Matcher matcher = ValidIPv4.matcher(ip);
-			return matcher.matches();
+			return ValidIPv6Generic.matcher(ip).matches() || ValidIPv6Shortened.matcher(ip).matches();
 		}
 
-		if(isIPv6() == false) {
-			if (!IPRangeChecker.isValidRange("0.0.0.0", "255.0.0.0", ip)) {
-				throw new IOException("Attempted to look up ip in 0.0.0.0/8 range. Aborting.");
-			}
+		if (ip.contains(":")) {
+			throw new IOException("Attempted to look up IPv6 using IPv4 database file. Aborting.");
 		}
 
-		return false;
+		Matcher matcher = ValidIPv4.matcher(ip);
+		if (!matcher.matches()) {
+			return false;
+		}
+
+		if (IPRangeChecker.isValidRange("0.0.0.0", "0.255.255.255", ip)) {
+			throw new IOException("Attempted to look up ip in 0.0.0.0/8 range. Aborting.");
+		}
+
+		return true;
 	}
 
 	private Path path;
